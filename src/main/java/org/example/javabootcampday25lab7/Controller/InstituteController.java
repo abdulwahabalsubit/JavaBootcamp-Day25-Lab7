@@ -26,26 +26,28 @@ public class InstituteController {
         }
         return ResponseEntity.status(400).body(new ApiResponse("institute list is empty"));
     }
-
     @PostMapping("/add")
     public ResponseEntity<?> addInstitute(@Valid @RequestBody Institute institute, Errors errors) {
         if (errors.hasErrors()) {
-            String message = errors.getFieldError().getDefaultMessage();
-            return ResponseEntity.status(400).body(new ApiResponse(message));
+            return ResponseEntity.status(400).body(new ApiResponse(errors.getFieldError().getDefaultMessage()));
         }
-        instituteService.addInstitute(institute);
-        return ResponseEntity.status(200).body(new ApiResponse("Institute added successfully"));
+        boolean isAdded = instituteService.addInstitute(institute);
+        if (isAdded) {
+            return ResponseEntity.status(200).body(new ApiResponse("Institute added successfully"));
+        }
+        return ResponseEntity.status(400).body(new ApiResponse("Location ID not found"));
     }
 
     @PutMapping("/update/{id}")
     public ResponseEntity<?> updateInstitute(@PathVariable String id, @Valid @RequestBody Institute institute, Errors errors) {
         if (errors.hasErrors()) {
-            String message = errors.getFieldError().getDefaultMessage();
-            return ResponseEntity.status(400).body(new ApiResponse(message));
+            return ResponseEntity.status(400).body(new ApiResponse(errors.getFieldError().getDefaultMessage()));
         }
-        boolean isUpdated = instituteService.updateInstitute(id, institute);
-        if (isUpdated) {
+        String status = instituteService.updateInstitute(id, institute);
+        if (status.equals("updated")) {
             return ResponseEntity.status(200).body(new ApiResponse("Institute updated successfully"));
+        } else if (status.equals("location_not_found")) {
+            return ResponseEntity.status(400).body(new ApiResponse("Location ID not found"));
         }
         return ResponseEntity.status(400).body(new ApiResponse("Institute not found"));
     }
@@ -59,6 +61,14 @@ public class InstituteController {
         return ResponseEntity.status(400).body(new ApiResponse("Institute not found"));
     }
 
+    @GetMapping("/city/{city}")
+    public ResponseEntity<?> getInstitutesByCity(@PathVariable String city) {
+        ArrayList<Institute> result = instituteService.getInstitutesByCity(city);
+        if (!result.isEmpty()) {
+            return ResponseEntity.status(200).body(result);
+        }
+        return ResponseEntity.status(400).body(new ApiResponse("No institutes found in this city"));
+    }
 
     @GetMapping("/parking")
     public ResponseEntity<?> getInstitutesWithParking() {
@@ -105,4 +115,21 @@ public class InstituteController {
         return ResponseEntity.status(400).body(new ApiResponse("Institute not found"));
     }
 
+    @GetMapping("/details/all")
+    public ResponseEntity<?> getAllInstitutesDetails() {
+        String details = instituteService.getAllInstitutesDetails();
+        if (!details.isEmpty()) {
+            return ResponseEntity.status(200).body(details);
+        }
+        return ResponseEntity.status(400).body(new ApiResponse("No institutes details available"));
+    }
+
+    @PostMapping("/add-random/{count}")
+    public ResponseEntity<?> addRandomInstitutes(@PathVariable int count) {
+        boolean isAdded = instituteService.addRandomInstitutes(count);
+        if (isAdded) {
+            return ResponseEntity.status(200).body(new ApiResponse(count + " random institutes added successfully"));
+        }
+        return ResponseEntity.status(400).body(new ApiResponse("Add at least one location first"));
+    }
 }

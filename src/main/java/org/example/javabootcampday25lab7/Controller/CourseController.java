@@ -4,7 +4,9 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.javabootcampday25lab7.ApiResponse.ApiResponse;
 import org.example.javabootcampday25lab7.Model.Course;
+import org.example.javabootcampday25lab7.Model.Institute;
 import org.example.javabootcampday25lab7.Service.CourseService;
+import org.example.javabootcampday25lab7.Service.InstituteService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.Errors;
 import org.springframework.web.bind.annotation.*;
@@ -15,7 +17,7 @@ import java.util.ArrayList;
 @RequestMapping("/api/v1/course")
 @RequiredArgsConstructor
 public class CourseController {
-
+private final InstituteService instituteService;
     private final CourseService courseService;
 
     @GetMapping("/get")
@@ -38,16 +40,17 @@ public class CourseController {
     }
 
     @PutMapping("/update/{id}")
-    public ResponseEntity<?> updateCourse(@PathVariable String id, @Valid @RequestBody Course course, Errors errors) {
+    public ResponseEntity<?> updateInstitute(@PathVariable String id, @Valid @RequestBody Institute institute, Errors errors) {
         if (errors.hasErrors()) {
-            String message = errors.getFieldError().getDefaultMessage();
-            return ResponseEntity.status(400).body(new ApiResponse(message));
+            return ResponseEntity.status(400).body(new ApiResponse(errors.getFieldError().getDefaultMessage()));
         }
-        boolean isUpdated = courseService.updateCourse(id, course);
-        if (isUpdated) {
-            return ResponseEntity.status(200).body(new ApiResponse("Course updated successfully"));
+        String status = instituteService.updateInstitute(id, institute);
+        if (status.equals("updated")) {
+            return ResponseEntity.status(200).body(new ApiResponse("Institute updated successfully"));
+        } else if (status.equals("location_not_found")) {
+            return ResponseEntity.status(400).body(new ApiResponse("Location ID not found"));
         }
-        return ResponseEntity.status(400).body(new ApiResponse("Course not found"));
+        return ResponseEntity.status(400).body(new ApiResponse("Institute not found"));
     }
 
     @DeleteMapping("/delete/{id}")
@@ -57,5 +60,13 @@ public class CourseController {
             return ResponseEntity.status(200).body(new ApiResponse("Course deleted successfully"));
         }
         return ResponseEntity.status(400).body(new ApiResponse("Course not found"));
+    }
+    @GetMapping("/institute/{instituteId}")
+    public ResponseEntity<?> getCoursesByInstituteId(@PathVariable String instituteId) {
+        ArrayList<Course> result = courseService.getCoursesByInstituteId(instituteId);
+        if (!result.isEmpty()) {
+            return ResponseEntity.status(200).body(result);
+        }
+        return ResponseEntity.status(400).body(new ApiResponse("No courses found for this institute"));
     }
 }

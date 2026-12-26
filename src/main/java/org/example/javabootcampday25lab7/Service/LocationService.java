@@ -19,10 +19,10 @@ public class LocationService {
     }
 
     public boolean updateLocation(String id, Location location) {
-        for (Location updateLocation : locations) {
-            if (updateLocation.getId().equalsIgnoreCase(id)) {
-                updateLocation.setRegion(location.getRegion());
-                updateLocation.setCity(location.getCity());
+        for (int i = 0; i < locations.size(); i++) {
+            if (locations.get(i).getId().equalsIgnoreCase(id)) {
+                location.setId(id);
+                locations.set(i, location);
                 return true;
             }
         }
